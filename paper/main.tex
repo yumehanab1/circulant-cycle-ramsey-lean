@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1.05in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Monochromatic Cycles in Circulant Colorings},pdfauthor={Zixi Li}}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\RC}{R_q^{\mathrm{circ}}}
+\title{Monochromatic Cycles in Circulant Colorings}
+\author{Zixi Li}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+An edge coloring of a cyclically ordered complete graph is circulant if an
+edge's color depends only on its circular distance. For $q\ge2$ and odd
+$k\ge 2^q+1$, we prove that the eventual forcing threshold for a monochromatic
+$C_k$ is $2^{q-1}(k-1)+1$. A capped $2$-adic coloring gives the lower
+bound; two equally colored powers of two give an explicit cycle for the
+upper bound. Short distance constraints settle the three-color cases
+$C_5$ and $C_7$, while a coloring on fourteen vertices illustrates the
+exceptional behavior of triangles. At order $4k-3$, doubling transports a
+four-distance conflict construction for all odd $k\ge9$. For even cycles,
+two distances of the same color give the exact square threshold $2q+2$.
+Coprime distance sets give an upper bound polynomial in the number of
+colors. The combinatorial results are formalized in Lean~4 using Std.
+\end{abstract}
+
+\section{The circulant forcing problem}
+For $x,y\in\Z/N\Z$ let $d_N(x,y)=\min(t,N-t)$, where $t$ is the
+representative of $x-y$ in $[0,N-1]$. A palette assigns a color to each
+integer $1\le d\le \lfloor N/2\rfloor$ and hence to each edge of $K_N$.
+A copy of $C_k$ has $k$ distinct vertices; chords do not enter the color
+condition. Write $\RC(C_k)$ for the least $M$ such that every circulant
+$q$-coloring at every order $N\ge M$ contains a monochromatic $C_k$.
+Restricting the vertex set can change circular distances, so forcing at a
+single order is not enough. Our definition follows the second circulant
+Ramsey number of Harborth and Krause~\cite{harborth-krause} in the two-color
+case.
+
+For odd $k\ge5$, the classical equality $R_2(C_k)=2k-1$ of Bondy and
+Erd\H{o}s~\cite{bondy-erdos}, together with a parity coloring on $2k-2$
+vertices, gives the same threshold for circulant colorings. For unrestricted
+colorings with a fixed number $q$ of colors, Jenssen and
+Skokan~\cite{jenssen-skokan} proved the Bondy--Erd\H{o}s conjecture:
+$R_q(C_k)=2^{q-1}(k-1)+1$ for all sufficiently large odd $k$. For circulant
+colorings we obtain the explicit range $k\ge2^q+1$ and construct a cycle
+at every order in the forcing tail. We work
+with integer representatives throughout: if a list lies in $[0,N-1]$
+and its consecutive absolute differences are all at most $N/2$, those
+differences are its circular distances, including the closing edge.
+
+\section{A capped valuation coloring}
+\begin{theorem}\label{thm:lower}
+For $q\ge2$ and odd $k\ge3$, there is a circulant $q$-coloring on
+$2^{q-1}(k-1)$ vertices with no monochromatic $C_k$.
+\end{theorem}
+\begin{proof}
+Set $s=q-1$ and $N=2^s(k-1)$. Assign a positive distance $d$ the color
+$\min(v_2(d),s)$. If an edge has color $j<s$, its distance is
+$2^j$ modulo $2^{j+1}$. Since $2^{j+1}$ divides $N$, either sign of the edge
+difference adds $2^j$ modulo $2^{j+1}$. The $j$th bit of the residue
+therefore changes across every such edge. This color class is bipartite.
+
+Every edge of color $s$ instead preserves the residue modulo $2^s$.
+Each residue class has exactly $k-1$ representatives, so no simple
+$k$-cycle can lie in this color. These are all the colors.
+\end{proof}
+
+\section{Two powers of two force an odd cycle}
+\begin{lemma}[A two-distance cycle]\label{lem:three-runs}
+Let $a,r\ge1$ and $b\ge2$ be integers. If $arb<N$ and $2ab\le N$,
+then $\Z/N\Z$ contains a simple $C_{2r+b-1}$ using only distances $a,ab$.
+\end{lemma}
+\begin{proof}
+Take the following three runs, scaled by $a$:
+\begin{align*}
+ &0,b,2b,\ldots,rb,\\
+ &rb-1,(r-1)b-1,\ldots,b-1,\\
+ &b-2,b-3,\ldots,1.
+\end{align*}
+The last run is empty when $b=2$. The first two runs occupy the
+residue classes $0$ and $-1$ modulo $b$; the last occupies distinct
+remaining classes. Each run is itself simple. Their lengths are
+$r+1$, $r$, and $b-2$, and all vertices lie in $[0,arb]$ after scaling.
+The long steps have length $ab$; the joins, the descending final run,
+and the closing step to zero have length $a$. For $b=2$ the second run
+ends at $1$ before scaling, so the same closing-step check applies.
+\end{proof}
+
+\begin{theorem}[Exact odd threshold]\label{thm:odd}
+If $q\ge2$ and $k\ge2^q+1$ is odd, then
+$\RC(C_k)=2^{q-1}(k-1)+1$.
+\end{theorem}
+\begin{proof}
+Write $L=2^{q-1}(k-1)$ and take any $N\ge L+1$. Since $k-1\ge4$,
+$2\cdot2^q\le L<N$, so $2^0,2^1,\ldots,2^q$ are
+available distances. Among the $q+1$ powers choose two of the same color,
+$a=2^i$ and $ab=2^j$, where $0\le i<j\le q$ and $b=2^{j-i}$.
+Set $r=(k-b+1)/2$. The parity of $k$ and $b$ makes $r$ an integer,
+and $k\ge b+1$ gives $r\ge1$. The length is $2r+b-1=k$, and the span is
+\[
+ arb=2^{j-1}(k-b+1)\le 2^{q-1}(k-1)=L.
+\]
+Lemma~\ref{lem:three-runs} supplies the monochromatic cycle.
+Theorem~\ref{thm:lower} supplies avoidance at $N=L$.
+\end{proof}
+
+The two-color case thus has a direct circulant proof at every $N\ge2k-1$
+for odd $k\ge5$. With three colors the powers suffice for odd $k\ge9$.
+The two shorter odd lengths can be handled by adding a few distance
+constraints.
+
+\section{Three colors: short odd cycles and triangles}
+Say that a distance set is \emph{forbidden to be monochromatic} if some
+simple $k$-cycle uses only distances from that set. In
+Table~\ref{tab:short}, an ordered row of vertices is closed by returning
+to zero. The $C_5$ rows have span at most $16$ and steps at most $8$;
+the $C_7$ rows have span at most $24$ and steps at most $8$. Thus the
+constraints hold at every $N\ge17$ and $N\ge25$, respectively.
+
+\begin{table}[tbp]
+\centering
+\small
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+\multicolumn{2}{@{}l}{$C_5$, $N\ge17$} & \multicolumn{2}{l@{}}{$C_7$, $N\ge25$}\\
+Distances & Vertices & Distances & Vertices \\
+\midrule
+$1,2$   & $0,2,4,3,1$  & $1,2$   & $0,1,3,5,6,4,2$ \\
+$1,4$   & $0,4,3,2,1$  & $1,4$   & $0,1,2,3,7,8,4$ \\
+$2,4$   & $0,4,8,6,2$  & $2,4$   & $0,2,6,10,12,8,4$ \\
+$2,8$   & $0,8,6,4,2$  & $2,8$   & $0,2,4,6,14,16,8$ \\
+$4,8$   & $0,8,16,12,4$ & $4,8$   & $0,4,12,20,24,16,8$ \\
+$1,3,8$ & $0,8,5,2,1$  & $1,3,8$ & $0,1,2,3,4,5,8$ \\
+$2,3$   & $0,3,6,4,2$  & $2,3$   & $0,2,4,6,8,5,3$ \\
+$1,5,8$ & $0,8,3,2,1$  & $3,4$   & $0,3,6,9,12,8,4$ \\
+$3,4,5$ & $0,5,10,6,3$ & & \\
+$3,6$   & $0,6,12,9,3$ & & \\
+$2,5,6$ & $0,6,8,10,5$ & & \\
+$1,6,7$ & $0,7,8,2,1$  & & \\
+$2,5,7$ & $0,7,9,4,2$  & & \\
+$3,4,7$ & $0,7,10,6,3$ & & \\
+\bottomrule
+\end{tabular}
+\caption{Explicit cycles giving the short odd-cycle color constraints.}
+\label{tab:short}
+\end{table}
+
+\begin{theorem}[Three-color odd cycles]\label{thm:three}
+For every odd $k\ge5$, $R_3^{\mathrm{circ}}(C_k)=4k-3$.
+At order $14$ there is a circulant three-coloring with no monochromatic
+triangle, so $R_3^{\mathrm{circ}}(C_3)\ge15$.
+\end{theorem}
+\begin{proof}
+For $C_5$ and $C_7$, suppose no monochromatic cycle exists. In both
+columns of Table~\ref{tab:short}, distances $1,2,4$ must have distinct
+colors, say $A,B,C$ respectively. The constraints $\{2,8\}$ and
+$\{4,8\}$ force $c(8)=A$. Then $\{1,3,8\}$ and $\{2,3\}$ force
+$c(3)=C$. The constraint $\{3,4\}$ already contradicts this for $C_7$.
+For $C_5$, the sets $\{1,5,8\}$ and $\{3,4,5\}$ force $c(5)=B$;
+$\{3,6\}$ and $\{2,5,6\}$ force $c(6)=A$. Finally the last three rows
+exclude all three colors for distance $7$. This proves the forcing
+claims. Theorems~\ref{thm:lower} and \ref{thm:odd} give the lower
+colorings and handle all remaining odd $k$.
+
+For the triangle comparison, partition the distances at $N=14$ into
+$\{1,4,7\}$, $\{2,3\}$ and $\{5,6\}$. A triangle in one part would give
+three signed distances from that part summing to zero modulo $14$.
+A mixed-sign sum lies strictly between $-14$ and $14$, so it would
+require a distance to be the sum of two from the same part. A same-sign
+sum would require three positive distances to sum to $14$. The pair
+sums in the three parts are, respectively, $\{2,5,8,11,14\}$,
+$\{4,5,6\}$ and $\{10,11,12\}$. Each set is disjoint both from its
+part and from the complements to $14$ of that part, excluding both cases.
+\end{proof}
+
+\section{A four-distance conflict core}
+A distance set is a \emph{conflict core} for $C_k$ if every pair of distinct
+members supports a simple $k$-cycle using just those two distances. In an
+avoiding coloring each member must then have a different color.
+
+At the critical three-color orders $33,41,49$, the same pattern recurs:
+one distance is $1$, and the other three are close to half the
+circumference. Doubling identifies these four distances with $\{1,2,5,7\}$,
+which gives a second forcing argument at $N=4k-3$ without requiring the
+set $\{1,2,4,8\}$.
+
+\begin{theorem}\label{thm:core}
+For odd $k\ge9$, at order $N=4k-3$ the four distances
+$S_k=\{1,2k-5,2k-4,2k-2\}$ form a conflict core for $C_k$.
+\end{theorem}
+\begin{proof}
+As $N$ is odd, doubling is a group automorphism of $\Z/N\Z$.
+It induces the distance permutation $d\mapsto\min(2d,N-2d)$:
+the unoriented class $\{d,-d\}$ maps to $\{2d,-2d\}$. In particular,
+$2k-2,1,2k-4,2k-5$ map respectively to $1,2,5,7$. It suffices to give
+cycles for the six pairs among these smaller distances; applying inverse
+doubling then preserves vertex distinctness and recovers the original
+pair of distances.
+
+\smallskip\noindent
+\textit{Three pairs without wraparound.}
+For $\{1,2\}$ use Lemma~\ref{lem:three-runs} with $a=1$, $b=2$ and
+$r=(k-1)/2$. For $\{2,b\}$ with $b\in\{5,7\}$, put
+$r=(k-b-2)/2\ge0$. Ascend the even row from $0$ to $2(b+r)$ in steps
+of two, cross to $b+2r$, then descend the odd row to $b$ and close to
+zero. The two joins have length $b$. The rows are disjoint by parity,
+contain $b+2r+2=k$ vertices in total, and lie in $[0,2(b+r)]\subset[0,N-1]$.
+
+\smallskip\noindent
+\textit{Three walks of net displacement $N$.}
+List the partial sums up to, but not including, the final sum $N$.
+All listed sums in the following constructions are distinct and lie in
+$[0,N-1]$; each walk therefore closes in $\Z/N\Z$.
+\begin{itemize}
+\item For $\{1,7\}$ take $(k-1)/2$ steps of $+7$, then $(k+1)/2$ steps
+of $+1$. The sum is $4k-3$ and the walk is increasing.
+\item For $\{1,5\}$ with $k\equiv1\pmod4$, take $(3k-3)/4$ steps of
+$+5$ and fill the remaining steps with $+1$. For $k\equiv3\pmod4$,
+start with $+5,-1$, then take $r=(3k-5)/4$ steps of $+5$ and
+$k-2-r$ steps of $+1$. The sums start $0,5,4,9$ and increase from $9$,
+so the single backstep causes no collision. The endpoint is
+$4+5r+(k-2-r)=4k-3$.
+\item For $\{5,7\}$ let $(r,p)$ be $(t+2,0)$, $(t+3,2)$ or $(t+3,1)$
+according as $k=6t+9$, $6t+11$ or $6t+13$. Take $r$ blocks
+$(+7,-5,+7)$, then $p$ steps of $+7$, then $k-3r-p$ steps of $+5$.
+Each block has partial sums $x,x+7,x+2,x+9$ from its starting point
+$x$. The interior vertices lie strictly inside disjoint intervals of
+length nine, and the tail is increasing from $9r$. The endpoint is
+$9r+7p+5(k-3r-p)=4k-3$.
+\end{itemize}
+All step lengths are at most $N/2$, so the claimed lengths also hold for
+the closing edge. In particular the two nonmonotone constructions wind
+once but do not require monotone winding.
+\end{proof}
+
+\section{Even cycles from rectangles}
+\begin{theorem}[Exact square threshold]\label{thm:square}
+For every $q\ge1$, $\RC(C_4)=2q+2$.
+\end{theorem}
+\begin{proof}
+If $N\ge2q+2$, two of the available distances $1,\ldots,q+1$ share a
+color; call them $a<b$. The rectangle $(0,a,a+b,b)$ is simple since
+$0<a<b<a+b<2b\le N$, and its edge lengths are $a,b,a,b$.
+
+At $N=2q+1$, use a different color for each distance from $1$ to $q$.
+A monochromatic square would have four steps in $\{+d,-d\}$ for one $d$.
+If both signs appear, a sign change among cyclically consecutive steps
+repeats a vertex after two steps. If the signs are all equal, closure
+requires $N\mid4d$. But $0<4d<2N$, and $4d=N$ is impossible for odd $N$.
+\end{proof}
+
+\begin{lemma}[Coprime rectangle]\label{lem:rectangle}
+Let $m\ge2$ and $1<a<b$ with $\gcd(a,b)=1$. If
+$N>(m-1)a+b$ and $2b\le N$, there is a simple $C_{2m}$ using only
+distances $a,b$.
+\end{lemma}
+\begin{proof}
+Traverse $0,a,\ldots,(m-1)a$, cross to $(m-1)a+b$, and return along
+$(m-2)a+b,\ldots,b$ before closing to zero. The rows have distinct
+residues $0$ and $b$ modulo $a$, since $a$ does not divide $b$.
+The span and half-circumference conditions make the listed integers
+distinct vertices with the prescribed circular distances.
+\end{proof}
+
+\begin{corollary}\label{cor:even}
+For $q\ge1$ and $m\ge2$, any increasing sequence of $q+1$ pairwise
+coprime integers $1<a_0<\cdots<a_q$ gives
+\[
+ \RC(C_{2m})\le 1+\max\{(m-1)a_{q-1}+a_q,\,2a_q-1\}.
+\]
+For three colors, $R_3^{\mathrm{circ}}(C_{2m})\le5m+3$ for $m\ge2$;
+for $m=2$ the exact threshold is $8$.
+\end{corollary}
+\begin{proof}
+The order bound makes all $q+1$ distances available, so some
+$a_i<a_j$ have equal color. Since $i\le q-1$ and $j\le q$, their
+span is at most $(m-1)a_{q-1}+a_q$. Apply Lemma~\ref{lem:rectangle}.
+For three colors choose $2,3,5,7$; for $m\ge3$, $5m+2\ge13$, so the
+maximum is $5m+2$. Use Theorem~\ref{thm:square} at $m=2$.
+\end{proof}
+
+\paragraph{Dependence on the number of colors.}
+Taking the first $q+1$ primes in Corollary~\ref{cor:even} gives an
+upper bound $O(mq\log(q+1))$ by the classical prime estimates of
+Rosser and Schoenfeld~\cite[Eq.~(3.13)]{rosser-schoenfeld}. Thus the even forcing
+threshold has a polynomial upper bound in $q$ after normalizing for
+cycle length. For odd $k$, Theorem~\ref{thm:lower} gives an exponential
+lower bound in $q$ after the same normalization, and
+Theorem~\ref{thm:odd} matches it when $k\ge2^q+1$. This comparison does not
+establish asymptotic sharpness for even cycles. The prime estimate enters
+only when interpreting the parameterized rectangle bound.
+
+\section{Formalization}
+The Lean model represents $\Z/N\Z$ by \texttt{Fin N} and a simple cycle
+by an injective cyclic list. The proofs use integer inequalities,
+congruences, finite pigeonhole arguments, and explicit vertex maps.
+The finite checks in Table~\ref{tab:short} and at order $14$ reduce
+inside Lean. Table~\ref{tab:lean} gives the main declarations under the
+namespace \texttt{CirculantRamsey}. The analytic prime estimate lies
+outside the formalization; the pairwise-coprime bound is checked.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declaration \\
+\midrule
+Capped valuation coloring & \texttt{odd\_lower} \\
+Exact odd threshold & \texttt{odd\_exact} \\
+Short odd cycles and triangle comparison & \texttt{threeColor\_odd\_complete}, \\
+ & \texttt{threeColor\_C3\_at14} \\
+Four-distance conflict core & \texttt{auto\_conflictCore} \\
+Square threshold and coprime palette & \texttt{C4\_exact}, \\
+ & \texttt{coprime\_palette\_even\_upper} \\
+\bottomrule
+\end{tabular}
+\caption{Main theorem declarations in the accompanying Lean sources.}
+\label{tab:lean}
+\end{table}
+
+The repository builds with Lean 4.36.0 and Std. To rebuild and audit the
+proofs, run the following command from the repository root:
+\begin{quote}
+\ttfamily python scripts/verify.py
+\end{quote}
+The command checks that all public theorem dependencies reported by Lean
+are among
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+No SAT solver or external proof certificate is used.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

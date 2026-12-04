@@ -1,0 +1,6 @@
+name = "circulant-cycle-ramsey"
+defaultTargets = ["CirculantRamsey"]
+
+[[lean_lib]]
+name = "CirculantRamsey"
+srcDir = "lean"

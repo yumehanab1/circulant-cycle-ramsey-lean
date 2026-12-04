@@ -1,0 +1,4 @@
+/.lake/
+__pycache__/
+/SYSTEM_HANDOFF.md
+/paper/*.log
